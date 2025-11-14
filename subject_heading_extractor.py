@@ -143,7 +143,7 @@ def search_google_books_isbns_from_isbn(isbn: str) -> List[str]:
     return isbns
 
 
-def process_books_csv(input_csv_path: str, output_csv_path: str) -> None:
+def process_books_csv(input_csv_path: str, output_csv_path: str, error_csv_path = "unfound.csv") -> None:
     with open(input_csv_path, newline="", encoding="utf-8") as infile:
         reader = csv.DictReader(infile)
 
@@ -160,6 +160,7 @@ def process_books_csv(input_csv_path: str, output_csv_path: str) -> None:
 
         fieldnames = ["title", "authors", "subject_headings"]
         rows: List[Dict[str, str]] = []
+        skipped: List[Dict[str, str]] = []
 
         for idx, row in enumerate(reader, start=1):
             # print(f"\n=== ROW {idx} (raw) ===")
@@ -191,20 +192,30 @@ def process_books_csv(input_csv_path: str, output_csv_path: str) -> None:
             # print(f"  FINAL headings count: {len(headings)}")
 
             if not headings:
-                continue
-            # For now, always write the row so we can see what's happening
-            rows.append(
-                {
-                    "title": title,
-                    "authors": authors,
-                    "subject_headings": " | ".join(headings),
-                }
-            )
+                skipped.append(
+                    {
+                        "title": title,
+                        "authors": authors,
+                        "isbn": isbn
+                    }
+                )
+            else:
+                rows.append(
+                    {
+                        "title": title,
+                        "authors": authors,
+                        "subject_headings": " | ".join(headings),
+                    }
+                )
 
     with open(output_csv_path, "w", newline="", encoding="utf-8") as outfile:
         writer = csv.DictWriter(outfile, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
+    with open(error_csv_path, "w", newline="", encoding="utf-8") as outfile:
+        writer = csv.DictWriter(outfile, ["title", "authors", "isbn"])
+        writer.writeheader()
+        writer.writerows(skipped)
 
 
 # if __name__ == "__main__":
