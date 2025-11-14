@@ -40,7 +40,7 @@ def fetch_loc_mods_xml(isbn: str) -> Optional[ET.Element]:
                 # Give up on this ISBN
                 return None
             # Short pause before retrying
-            time.sleep(0.5)
+            time.sleep(5 * attempt)
 
     if response.status_code != 200:
         print(f"[LoC] Non-200 status {response.status_code} for ISBN {isbn}")
@@ -53,7 +53,7 @@ def fetch_loc_mods_xml(isbn: str) -> Optional[ET.Element]:
         return None
 
     # Be a little nice to the server between calls
-    time.sleep(0.1)
+    time.sleep(2)
     return root
 
 def extract_subject_headings_from_mods(root: ET.Element) -> List[str]:
@@ -228,7 +228,7 @@ def process_books_csv(input_csv_path: str, output_csv_path: str, error_csv_path 
 
 if __name__ == "__main__":
     # 1) Path to your original Goodreads-style CSV
-    input_path = "10_books.csv"  # or the actual filename you're using
+    input_path = "400_books.csv"  # or the actual filename you're using
 
     # 2) Output CSV (debug version)
     output_path = "books_with_subjects.csv"
